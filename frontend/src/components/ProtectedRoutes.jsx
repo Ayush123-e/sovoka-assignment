@@ -7,7 +7,7 @@ import { useAuth } from '../context/AuthContext';
  * Enforces authentication and role-based access control.
  * 
  * @param {React.ReactNode} children - The component to render if authorized
- * @param {Array<string>} allowedRoles - Roles allowed to access the route (e.g. ['teacher'])
+ * @param {Array<string>} allowedRoles - Roles allowed to access the route (e.g. ['manager'])
  */
 const ProtectedRoute = ({ children, allowedRoles }) => {
   const { isAuthenticated, user, loading } = useAuth();
@@ -30,12 +30,12 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
   if (allowedRoles && !allowedRoles.includes(user.role)) {
     console.warn(`User with role '${user.role}' is unauthorized to access this route.`);
     
-    if (user.role === 'teacher') {
-      return <Navigate to="/teacher" replace />;
-    } else if (user.role === 'student') {
-      return <Navigate to="/student" replace />;
+    if (user.role === 'manager') {
+      return <Navigate to="/manager" replace />;
+    } else if (user.role === 'employee') {
+      return <Navigate to="/employee" replace />;
     } else {
-      // Stale role (like 'MEMBER') from another local project. Reset session.
+      // Stale role (like 'MEMBER' or 'student') from another local project. Reset session.
       console.warn(`Unrecognized role '${user.role}'. Resetting local storage session.`);
       localStorage.removeItem('token');
       localStorage.removeItem('user');

@@ -10,7 +10,7 @@ const Login = () => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState('student');
+  const [role, setRole] = useState('employee');
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
@@ -19,7 +19,7 @@ const Login = () => {
     setName('');
     setEmail('');
     setPassword('');
-    setRole('student');
+    setRole('employee');
     setError('');
   };
 
@@ -52,10 +52,10 @@ const Login = () => {
     if (result.success) {
       // Re-fetch user role to determine redirection route
       const storedUser = JSON.parse(localStorage.getItem('user'));
-      if (storedUser && storedUser.role === 'teacher') {
-        navigate('/teacher');
+      if (storedUser && storedUser.role === 'manager') {
+        navigate('/manager');
       } else {
-        navigate('/student');
+        navigate('/employee');
       }
     } else {
       setError(result.error || 'Operation failed. Please check credentials or server state.');
@@ -69,14 +69,14 @@ const Login = () => {
           {/* Logo or System Name */}
           <div className="flex justify-center">
             <span className="h-12 w-12 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center text-white text-2xl font-bold shadow-lg shadow-indigo-500/30 font-mono">
-              SP
+              PE
             </span>
           </div>
           <h2 className="mt-6 text-center text-3xl font-extrabold text-white tracking-tight">
-            {isRegister ? 'Create Account' : 'Evaluation System'}
+            {isRegister ? 'Create Account' : 'Performance Evaluation'}
           </h2>
           <p className="mt-2 text-center text-sm text-slate-400">
-            {isRegister ? 'Sign up to register a new teacher or student account' : 'Sign in to access your student evaluations portal'}
+            {isRegister ? 'Sign up to register a new manager or employee account' : 'Sign in to access your corporate performance scorecard'}
           </p>
         </div>
 
@@ -156,10 +156,10 @@ const Login = () => {
                   value={role}
                   onChange={(e) => setRole(e.target.value)}
                   disabled={isLoading}
-                  className="mt-1 block w-full px-4 py-3 bg-slate-950/50 border border-slate-850 border-slate-800 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors disabled:opacity-50"
+                  className="mt-1 block w-full px-4 py-3 bg-slate-950/50 border border-slate-800 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors disabled:opacity-50"
                 >
-                  <option value="student" className="bg-slate-900 text-white">Student</option>
-                  <option value="teacher" className="bg-slate-900 text-white">Teacher</option>
+                  <option value="employee" className="bg-slate-900 text-white">Employee</option>
+                  <option value="manager" className="bg-slate-900 text-white">Manager</option>
                 </select>
               </div>
             )}

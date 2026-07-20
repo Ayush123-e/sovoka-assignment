@@ -2,8 +2,8 @@ import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import Login from './pages/Login';
-import TeacherDashboard from './pages/TeacherDashboard';
-import StudentDashboard from './pages/StudentDashboard';
+import ManagerDashboard from './pages/ManagerDashboard';
+import EmployeeDashboard from './pages/EmployeeDashboard';
 import ProtectedRoute from './components/ProtectedRoutes';
 
 // Public Only Route (Redirects authenticated users away from login)
@@ -11,10 +11,10 @@ const PublicRoute = ({ children }) => {
   const { isAuthenticated, user } = useAuth();
   
   if (isAuthenticated && user) {
-    return user.role === 'teacher' ? (
-      <Navigate to="/teacher" replace />
+    return user.role === 'manager' ? (
+      <Navigate to="/manager" replace />
     ) : (
-      <Navigate to="/student" replace />
+      <Navigate to="/employee" replace />
     );
   }
   
@@ -36,22 +36,22 @@ function App() {
             }
           />
 
-          {/* Teacher Restricted Route */}
+          {/* Manager Restricted Route */}
           <Route
-            path="/teacher"
+            path="/manager"
             element={
-              <ProtectedRoute allowedRoles={['teacher']}>
-                <TeacherDashboard />
+              <ProtectedRoute allowedRoles={['manager']}>
+                <ManagerDashboard />
               </ProtectedRoute>
             }
           />
 
-          {/* Student Restricted Route */}
+          {/* Employee Restricted Route */}
           <Route
-            path="/student"
+            path="/employee"
             element={
-              <ProtectedRoute allowedRoles={['student']}>
-                <StudentDashboard />
+              <ProtectedRoute allowedRoles={['employee']}>
+                <EmployeeDashboard />
               </ProtectedRoute>
             }
           />

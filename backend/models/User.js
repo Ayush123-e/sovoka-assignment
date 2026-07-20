@@ -29,8 +29,8 @@ const UserSchema = new mongoose.Schema(
       type: String,
       required: [true, 'Please specify a role'],
       enum: {
-        values: ['teacher', 'student'],
-        message: 'Role must be either teacher or student',
+        values: ['manager', 'employee'],
+        message: 'Role must be either manager or employee',
       },
     },
   },

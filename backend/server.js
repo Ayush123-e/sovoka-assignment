@@ -25,12 +25,14 @@ app.use((req, res, next) => {
 // Mount Routes
 app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/evaluations', require('./routes/evalRoutes'));
+app.use('/api/managers', require('./routes/managerRoutes'));
+app.use('/api/employees', require('./routes/employeeRoutes'));
 
 // Health Check Route
 app.get('/health', (req, res) => {
   res.status(200).json({
     success: true,
-    message: 'Student Performance Evaluation System API is running smoothly',
+    message: 'Corporate Performance Evaluation System API is running smoothly',
     timestamp: new Date(),
   });
 });

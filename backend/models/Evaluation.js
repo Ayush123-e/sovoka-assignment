@@ -2,15 +2,15 @@ const mongoose = require('mongoose');
 
 const EvaluationSchema = new mongoose.Schema(
   {
-    student_id: {
+    employee_id: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
-      required: [true, 'Please associate a student'],
+      required: [true, 'Please associate an employee'],
     },
-    teacher_id: {
+    manager_id: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
-      required: [true, 'Please associate a teacher'],
+      required: [true, 'Please associate a manager'],
     },
     scores: {
       technical: {

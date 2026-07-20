@@ -1,17 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 
-const TeacherDashboard = () => {
+const ManagerDashboard = () => {
   const { user, token, logout } = useAuth();
 
-  const [students, setStudents] = useState([]);
+  const [employees, setEmployees] = useState([]);
   const [evaluations, setEvaluations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedStudent, setSelectedStudent] = useState(null);
+  const [selectedEmployee, setSelectedEmployee] = useState(null);
   
   // Score & Feedback States
   const [technical, setTechnical] = useState('5');
@@ -29,24 +29,24 @@ const TeacherDashboard = () => {
     feedback: '',
   });
 
-  // Fetch students and evaluations
+  // Fetch employees and evaluations
   const fetchData = async () => {
     setLoading(true);
     setError('');
     try {
       const headers = { Authorization: `Bearer ${token}` };
-      const [studentsRes, evalsRes] = await Promise.all([
-        fetch('/api/evaluations/students', { headers }),
+      const [employeesRes, evalsRes] = await Promise.all([
+        fetch('/api/managers/employees', { headers }),
         fetch('/api/evaluations', { headers }),
       ]);
 
-      const studentsData = await studentsRes.json();
+      const employeesData = await employeesRes.json();
       const evalsData = await evalsRes.json();
 
-      if (!studentsRes.ok) throw new Error(studentsData.error || 'Failed to fetch students');
+      if (!employeesRes.ok) throw new Error(employeesData.error || 'Failed to fetch employees');
       if (!evalsRes.ok) throw new Error(evalsData.error || 'Failed to fetch evaluations');
 
-      setStudents(studentsData.data);
+      setEmployees(employeesData.data);
       setEvaluations(evalsData.data);
     } catch (err) {
       console.error(err);
@@ -71,7 +71,7 @@ const TeacherDashboard = () => {
       feedback: '',
     };
 
-    const validateScore = (val, name) => {
+    const validateScore = (val) => {
       if (val === '') {
         return 'Score is required';
       }
@@ -85,9 +85,9 @@ const TeacherDashboard = () => {
       return '';
     };
 
-    errors.technical = validateScore(technical, 'technical');
-    errors.communication = validateScore(communication, 'communication');
-    errors.punctuality = validateScore(punctuality, 'punctuality');
+    errors.technical = validateScore(technical);
+    errors.communication = validateScore(communication);
+    errors.punctuality = validateScore(punctuality);
 
     if (!feedback.trim()) {
       errors.feedback = 'Feedback comment cannot be empty';
@@ -96,13 +96,13 @@ const TeacherDashboard = () => {
     setFieldErrors(errors);
   }, [technical, communication, punctuality, feedback, isModalOpen]);
 
-  // Open modal for specific student
-  const openEvaluationModal = (student) => {
+  // Open modal for specific employee
+  const openEvaluationModal = (employee) => {
     const existingEval = evaluations.find(
-      (e) => e.student_id?._id === student._id || e.student_id === student._id
+      (e) => e.employee_id?._id === employee._id || e.employee_id === employee._id
     );
 
-    setSelectedStudent(student);
+    setSelectedEmployee(employee);
     if (existingEval) {
       setTechnical(String(existingEval.scores.technical));
       setCommunication(String(existingEval.scores.communication));
@@ -121,7 +121,7 @@ const TeacherDashboard = () => {
   // Close modal
   const closeModal = () => {
     setIsModalOpen(false);
-    setSelectedStudent(null);
+    setSelectedEmployee(null);
   };
 
   // Submit evaluation
@@ -145,7 +145,7 @@ const TeacherDashboard = () => {
           Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
-          student_id: selectedStudent._id,
+          employee_id: selectedEmployee._id,
           scores: {
             technical: Number(technical),
             communication: Number(communication),
@@ -170,16 +170,16 @@ const TeacherDashboard = () => {
     }
   };
 
-  // Helper to match student status
-  const getStudentStatus = (studentId) => {
+  // Helper to match employee status
+  const getEmployeeStatus = (employeeId) => {
     const found = evaluations.find(
-      (e) => e.student_id?._id === studentId || e.student_id === studentId
+      (e) => e.employee_id?._id === employeeId || e.employee_id === employeeId
     );
     return found ? { status: 'Evaluated', score: found.total_score } : { status: 'Pending', score: null };
   };
 
-  const evaluatedCount = students.filter(s => getStudentStatus(s._id).status === 'Evaluated').length;
-  const pendingCount = students.length - evaluatedCount;
+  const evaluatedCount = employees.filter(s => getEmployeeStatus(s._id).status === 'Evaluated').length;
+  const pendingCount = employees.length - evaluatedCount;
 
   // Determine if form has active errors
   const isFormInvalid = Object.values(fieldErrors).some(err => err !== '');
@@ -189,10 +189,10 @@ const TeacherDashboard = () => {
       {/* Top Navbar */}
       <header className="border-b border-slate-900 bg-slate-900/30 backdrop-blur-md sticky top-0 z-10 px-6 py-4 flex items-center justify-between">
         <div className="flex items-center space-x-3">
-          <span className="h-10 w-10 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center text-white text-xl font-bold shadow-lg shadow-indigo-500/20">
-            SP
+          <span className="h-10 w-10 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center text-white text-xl font-bold shadow-lg shadow-indigo-500/20 font-mono">
+            PE
           </span>
-          <span className="font-semibold text-lg tracking-wide hidden sm:inline-block">Evaluation Portal</span>
+          <span className="font-semibold text-lg tracking-wide hidden sm:inline-block">Manager Portal</span>
         </div>
         <div className="flex items-center space-x-4">
           <div className="text-right hidden md:block">
@@ -211,8 +211,8 @@ const TeacherDashboard = () => {
       <main className="max-w-7xl mx-auto px-6 py-8 space-y-8">
         {/* Title Section */}
         <div>
-          <h1 className="text-3xl font-extrabold text-white tracking-tight">Teacher Dashboard</h1>
-          <p className="text-slate-400 mt-1">Review student performance metrics and submit evaluations.</p>
+          <h1 className="text-3xl font-extrabold text-white tracking-tight">Manager Dashboard</h1>
+          <p className="text-slate-400 mt-1">Review employee performance metrics and submit appraisals.</p>
         </div>
 
         {error && (
@@ -227,23 +227,23 @@ const TeacherDashboard = () => {
         {/* Stats Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
           <div className="bg-slate-900/50 border border-slate-800/80 rounded-2xl p-6 shadow-sm">
-            <p className="text-sm font-medium text-slate-400">Total Students</p>
-            <p className="text-3xl font-bold text-white mt-2">{loading ? '...' : students.length}</p>
+            <p className="text-sm font-medium text-slate-400">Total Employees</p>
+            <p className="text-3xl font-bold text-white mt-2">{loading ? '...' : employees.length}</p>
           </div>
           <div className="bg-slate-900/50 border border-slate-800/80 rounded-2xl p-6 shadow-sm">
             <p className="text-sm font-medium text-slate-400">Evaluated</p>
             <p className="text-3xl font-bold text-emerald-400 mt-2">{loading ? '...' : evaluatedCount}</p>
           </div>
           <div className="bg-slate-900/50 border border-slate-800/80 rounded-2xl p-6 shadow-sm">
-            <p className="text-sm font-medium text-slate-400">Pending Review</p>
+            <p className="text-sm font-medium text-slate-400">Pending Appraisal</p>
             <p className="text-3xl font-bold text-amber-500 mt-2">{loading ? '...' : pendingCount}</p>
           </div>
         </div>
 
-        {/* Students Table */}
+        {/* Employees Table */}
         <div className="bg-slate-900/40 border border-slate-800/80 rounded-2xl overflow-hidden shadow-xl">
           <div className="px-6 py-5 border-b border-slate-800/60 bg-slate-900/30">
-            <h3 className="text-lg font-bold text-white">Students Roster</h3>
+            <h3 className="text-lg font-bold text-white">Employee Roster</h3>
           </div>
 
           {loading ? (
@@ -259,34 +259,34 @@ const TeacherDashboard = () => {
                 </div>
               ))}
             </div>
-          ) : students.length === 0 ? (
+          ) : employees.length === 0 ? (
             /* Empty State */
             <div className="py-16 text-center">
               <svg className="w-16 h-16 mx-auto text-slate-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
               </svg>
-              <h4 className="text-slate-300 font-semibold mt-4">No Students Found</h4>
-              <p className="text-slate-500 text-sm mt-1">There are no students registered in the database yet.</p>
+              <h4 className="text-slate-300 font-semibold mt-4">No Employees Found</h4>
+              <p className="text-slate-500 text-sm mt-1">There are no employees registered in the system yet.</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="border-b border-slate-800 text-slate-400 text-xs font-semibold uppercase tracking-wider bg-slate-950/20">
-                    <th className="px-6 py-4">Student Profile</th>
-                    <th className="px-6 py-4">Evaluation Status</th>
-                    <th className="px-6 py-4">Score</th>
+                    <th className="px-6 py-4">Employee Profile</th>
+                    <th className="px-6 py-4">Appraisal Status</th>
+                    <th className="px-6 py-4">Total Score</th>
                     <th className="px-6 py-4 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-800/40">
-                  {students.map((student) => {
-                    const statusInfo = getStudentStatus(student._id);
+                  {employees.map((employee) => {
+                    const statusInfo = getEmployeeStatus(employee._id);
                     return (
-                      <tr key={student._id} className="hover:bg-slate-900/20 transition-colors">
+                      <tr key={employee._id} className="hover:bg-slate-900/20 transition-colors">
                         <td className="px-6 py-4">
-                          <div className="font-semibold text-white">{student.name}</div>
-                          <div className="text-xs text-slate-400 mt-0.5">{student.email}</div>
+                          <div className="font-semibold text-white">{employee.name}</div>
+                          <div className="text-xs text-slate-400 mt-0.5">{employee.email}</div>
                         </td>
                         <td className="px-6 py-4">
                           {statusInfo.status === 'Evaluated' ? (
@@ -306,10 +306,10 @@ const TeacherDashboard = () => {
                         </td>
                         <td className="px-6 py-4 text-right">
                           <button
-                            onClick={() => openEvaluationModal(student)}
+                            onClick={() => openEvaluationModal(employee)}
                             className="px-4 py-2 rounded-xl text-xs font-semibold border transition-all duration-200 bg-indigo-600/10 text-indigo-400 border-indigo-500/20 hover:bg-indigo-600 hover:text-white"
                           >
-                            {statusInfo.status === 'Evaluated' ? 'Edit Evaluation' : 'Evaluate'}
+                            {statusInfo.status === 'Evaluated' ? 'Edit Appraisal' : 'Appraise'}
                           </button>
                         </td>
                       </tr>
@@ -323,14 +323,14 @@ const TeacherDashboard = () => {
       </main>
 
       {/* Evaluation Form Modal */}
-      {isModalOpen && selectedStudent && (
+      {isModalOpen && selectedEmployee && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-fade-in">
           <div className="bg-slate-900 border border-slate-800/80 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl animate-slide-up">
             {/* Modal Header */}
             <div className="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
               <div>
-                <h3 className="text-lg font-bold text-white">Evaluate Performance</h3>
-                <p className="text-xs text-slate-400 mt-0.5">Student: {selectedStudent.name}</p>
+                <h3 className="text-lg font-bold text-white">Appraise Performance</h3>
+                <p className="text-xs text-slate-400 mt-0.5">Employee: {selectedEmployee.name}</p>
               </div>
               <button
                 onClick={closeModal}
@@ -346,7 +346,7 @@ const TeacherDashboard = () => {
             <form onSubmit={handleEvalSubmit} className="p-6 space-y-5">
               {submitError && (
                 <div className="bg-red-500/10 border border-red-500/20 text-red-400 text-xs p-3 rounded-lg flex items-center space-x-2">
-                  <svg className="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg className="w-4 h-4 fill-none viewBox-0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                   </svg>
                   <span>{submitError}</span>
@@ -369,7 +369,7 @@ const TeacherDashboard = () => {
                         value={technical}
                         onChange={(e) => setTechnical(e.target.value)}
                         className={`w-16 px-2 py-0.5 bg-slate-950 border rounded font-mono text-center text-sm font-bold focus:outline-none focus:ring-1 ${
-                          fieldErrors.technical ? 'border-red-500 text-red-400 focus:ring-red-550' : 'border-slate-800 text-indigo-450 text-indigo-400 focus:ring-indigo-500'
+                          fieldErrors.technical ? 'border-red-500 text-red-400 focus:ring-red-550' : 'border-slate-800 text-indigo-400 focus:ring-indigo-500'
                         }`}
                       />
                       <span className="text-slate-500 text-xs">/ 10</span>
@@ -402,7 +402,7 @@ const TeacherDashboard = () => {
                         value={communication}
                         onChange={(e) => setCommunication(e.target.value)}
                         className={`w-16 px-2 py-0.5 bg-slate-950 border rounded font-mono text-center text-sm font-bold focus:outline-none focus:ring-1 ${
-                          fieldErrors.communication ? 'border-red-500 text-red-400 focus:ring-red-550' : 'border-slate-800 text-indigo-455 text-indigo-400 focus:ring-indigo-500'
+                          fieldErrors.communication ? 'border-red-500 text-red-400 focus:ring-red-550' : 'border-slate-800 text-indigo-400 focus:ring-indigo-500'
                         }`}
                       />
                       <span className="text-slate-500 text-xs">/ 10</span>
@@ -435,7 +435,7 @@ const TeacherDashboard = () => {
                         value={punctuality}
                         onChange={(e) => setPunctuality(e.target.value)}
                         className={`w-16 px-2 py-0.5 bg-slate-950 border rounded font-mono text-center text-sm font-bold focus:outline-none focus:ring-1 ${
-                          fieldErrors.punctuality ? 'border-red-500 text-red-400 focus:ring-red-550' : 'border-slate-800 text-indigo-455 text-indigo-400 focus:ring-indigo-500'
+                          fieldErrors.punctuality ? 'border-red-500 text-red-400 focus:ring-red-550' : 'border-slate-800 text-indigo-400 focus:ring-indigo-500'
                         }`}
                       />
                       <span className="text-slate-500 text-xs">/ 10</span>
@@ -459,12 +459,12 @@ const TeacherDashboard = () => {
 
               {/* Feedback Area */}
               <div className="space-y-1">
-                <label className="block text-sm font-semibold text-slate-350 text-slate-300">Qualitative Feedback</label>
+                <label className="block text-sm font-semibold text-slate-300">Qualitative Feedback</label>
                 <textarea
                   rows="3"
                   value={feedback}
                   onChange={(e) => setFeedback(e.target.value)}
-                  placeholder="Provide constructive improvement points for the student..."
+                  placeholder="Provide constructive feedback for appraisal..."
                   className={`w-full px-4 py-3 bg-slate-950/60 border rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 ${
                     fieldErrors.feedback && feedback !== '' ? 'border-red-500/60 focus:ring-red-500/50' : 'border-slate-800 focus:ring-indigo-500'
                   }`}
@@ -487,7 +487,7 @@ const TeacherDashboard = () => {
                 <button
                   type="submit"
                   disabled={submitLoading || isFormInvalid}
-                  className="flex-1 py-3 bg-indigo-650 bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-800 disabled:text-slate-500 disabled:shadow-none text-white rounded-xl text-sm font-semibold shadow-lg shadow-indigo-600/35 transition-all flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex-1 py-3 bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-800 disabled:text-slate-500 disabled:shadow-none text-white rounded-xl text-sm font-semibold shadow-lg shadow-indigo-600/35 transition-all flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {submitLoading ? (
                     <>
@@ -510,4 +510,4 @@ const TeacherDashboard = () => {
   );
 };
 
-export default TeacherDashboard;
+export default ManagerDashboard;

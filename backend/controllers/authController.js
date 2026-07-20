@@ -83,12 +83,20 @@ const register = async (req, res, next) => {
       });
     }
 
+    // Validate role is manager or employee
+    if (role && role !== 'manager' && role !== 'employee') {
+      return res.status(400).json({
+        success: false,
+        error: 'Role must be either manager or employee',
+      });
+    }
+
     // Create user
     const user = await User.create({
       name,
       email,
       password,
-      role,
+      role: role || 'employee',
     });
 
     const token = generateToken(user._id);
@@ -115,7 +123,6 @@ const register = async (req, res, next) => {
  */
 const getMe = async (req, res, next) => {
   try {
-    // req.user is attached by authMiddleware
     res.status(200).json({
       success: true,
       user: req.user,

@@ -2,18 +2,18 @@ const Evaluation = require('../models/Evaluation');
 const User = require('../models/User');
 
 /**
- * @desc    Get all students (Teacher only)
- * @route   GET /api/evaluations/students
- * @access  Private (Teacher only)
+ * @desc    Get all employees (Manager only)
+ * @route   GET /api/managers/employees
+ * @access  Private (Manager only)
  */
-const getStudents = async (req, res, next) => {
+const getEmployees = async (req, res, next) => {
   try {
-    const students = await User.find({ role: 'student' }).select('name email role createdAt');
+    const employees = await User.find({ role: 'employee' }).select('name email role createdAt');
 
     res.status(200).json({
       success: true,
-      count: students.length,
-      data: students,
+      count: employees.length,
+      data: employees,
     });
   } catch (error) {
     next(error);
@@ -21,19 +21,19 @@ const getStudents = async (req, res, next) => {
 };
 
 /**
- * @desc    Submit a new student evaluation
+ * @desc    Submit a new employee performance evaluation
  * @route   POST /api/evaluations/submit
- * @access  Private (Teacher only)
+ * @access  Private (Manager only)
  */
 const submitEvaluation = async (req, res, next) => {
   try {
-    const { student_id, scores, feedback } = req.body;
+    const { employee_id, scores, feedback } = req.body;
 
     // Validate request body structure
-    if (!student_id || !scores || !feedback) {
+    if (!employee_id || !scores || !feedback) {
       return res.status(400).json({
         success: false,
-        error: 'Please provide student_id, scores object, and feedback',
+        error: 'Please provide employee_id, scores object, and feedback',
       });
     }
 
@@ -61,27 +61,27 @@ const submitEvaluation = async (req, res, next) => {
       });
     }
 
-    // Verify student exists and is a student
-    const student = await User.findById(student_id);
-    if (!student) {
+    // Verify employee exists and is an employee
+    const employee = await User.findById(employee_id);
+    if (!employee) {
       return res.status(404).json({
         success: false,
-        error: 'Student not found',
+        error: 'Employee not found',
       });
     }
 
-    if (student.role !== 'student') {
+    if (employee.role !== 'employee') {
       return res.status(400).json({
         success: false,
-        error: 'Evaluations can only be submitted for users with the role of "student"',
+        error: 'Evaluations can only be submitted for users with the role of "employee"',
       });
     }
 
-    // Create evaluation (teacher_id comes from JWT token req.user.id)
+    // Create evaluation (manager_id comes from JWT token req.user.id)
     // Note: total_score calculation is done automatically on backend (pre-save mongoose hook in models/Evaluation.js)
     const evaluation = await Evaluation.create({
-      student_id,
-      teacher_id: req.user.id,
+      employee_id,
+      manager_id: req.user.id,
       scores: {
         technical: Number(technical),
         communication: Number(communication),
@@ -90,10 +90,10 @@ const submitEvaluation = async (req, res, next) => {
       feedback,
     });
 
-    // Populate student and teacher details for output
+    // Populate employee and manager details for output
     const populatedEval = await Evaluation.findById(evaluation._id)
-      .populate('student_id', 'name email')
-      .populate('teacher_id', 'name email');
+      .populate('employee_id', 'name email')
+      .populate('manager_id', 'name email');
 
     res.status(201).json({
       success: true,
@@ -105,16 +105,16 @@ const submitEvaluation = async (req, res, next) => {
 };
 
 /**
- * @desc    Get evaluations for the logged-in student (Student only)
- * @route   GET /api/evaluations/my-score
- * @access  Private (Student only)
+ * @desc    Get evaluations for the logged-in employee (Employee only)
+ * @route   GET /api/employees/my-performance
+ * @access  Private (Employee only)
  */
-const getMyScore = async (req, res, next) => {
+const getMyPerformance = async (req, res, next) => {
   try {
     // req.user.id is extracted from the JWT token
-    const evaluations = await Evaluation.find({ student_id: req.user.id })
-      .populate('teacher_id', 'name email')
-      .populate('student_id', 'name email')
+    const evaluations = await Evaluation.find({ employee_id: req.user.id })
+      .populate('manager_id', 'name email')
+      .populate('employee_id', 'name email')
       .sort({ createdAt: -1 });
 
     res.status(200).json({
@@ -130,23 +130,23 @@ const getMyScore = async (req, res, next) => {
 /**
  * @desc    Get all evaluations
  * @route   GET /api/evaluations
- * @access  Private (Teacher sees all or filtered by student; Student sees only their own)
+ * @access  Private (Manager sees all or filtered by employee; Employee sees only their own)
  */
 const getEvaluations = async (req, res, next) => {
   try {
     let query = {};
 
-    if (req.user.role === 'student') {
-      query.student_id = req.user.id;
-    } else if (req.user.role === 'teacher') {
-      if (req.query.student_id) {
-        query.student_id = req.query.student_id;
+    if (req.user.role === 'employee') {
+      query.employee_id = req.user.id;
+    } else if (req.user.role === 'manager') {
+      if (req.query.employee_id) {
+        query.employee_id = req.query.employee_id;
       }
     }
 
     const evaluations = await Evaluation.find(query)
-      .populate('student_id', 'name email')
-      .populate('teacher_id', 'name email')
+      .populate('employee_id', 'name email')
+      .populate('manager_id', 'name email')
       .sort({ createdAt: -1 });
 
     res.status(200).json({
@@ -162,13 +162,13 @@ const getEvaluations = async (req, res, next) => {
 /**
  * @desc    Get a single evaluation by ID
  * @route   GET /api/evaluations/:id
- * @access  Private (Teacher can access any; Student can only access their own)
+ * @access  Private (Manager can access any; Employee can only access their own)
  */
 const getEvaluationById = async (req, res, next) => {
   try {
     const evaluation = await Evaluation.findById(req.params.id)
-      .populate('student_id', 'name email')
-      .populate('teacher_id', 'name email');
+      .populate('employee_id', 'name email')
+      .populate('manager_id', 'name email');
 
     if (!evaluation) {
       return res.status(404).json({
@@ -178,8 +178,8 @@ const getEvaluationById = async (req, res, next) => {
     }
 
     if (
-      req.user.role === 'student' &&
-      evaluation.student_id._id.toString() !== req.user.id
+      req.user.role === 'employee' &&
+      evaluation.employee_id._id.toString() !== req.user.id
     ) {
       return res.status(403).json({
         success: false,
@@ -197,9 +197,9 @@ const getEvaluationById = async (req, res, next) => {
 };
 
 module.exports = {
-  getStudents,
+  getEmployees,
   submitEvaluation,
-  getMyScore,
+  getMyPerformance,
   getEvaluations,
   getEvaluationById,
 };

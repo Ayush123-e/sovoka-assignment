@@ -1,6 +1,6 @@
-# Student Performance Evaluation System
+# Corporate Performance Evaluation System
 
-A secure, modern, full-stack application designed to streamline student performance appraisal. It provides instructors with interface tools to grade students across core metrics and offers students a comprehensive dashboard to track their score breakdowns, instructor feedback, and historical performance cards.
+A secure, modern, full-stack application designed to streamline employee performance appraisal. It provides managers with interface tools to evaluate employees across core metrics and offers employees a comprehensive dashboard to track their score breakdowns, manager feedback, and historical performance cards.
 
 The repository follows a clean, decoupled architecture dividing the codebase into `/backend` and `/frontend` directories.
 
@@ -8,13 +8,13 @@ The repository follows a clean, decoupled architecture dividing the codebase int
 
 ## Core Features
 
-* **Role-Based Access Control (RBAC)**: Custom route guards partition user roles. Teachers manage assessments, and students view score summaries, ensuring strict system boundaries.
-* **Multi-Metric Performance Appraisal**: Tracks and grades students on three core pillars:
+* **Role-Based Access Control (RBAC)**: Custom route guards partition user roles. Managers manage assessments, and employees view score summaries, ensuring strict system boundaries.
+* **Multi-Metric Performance Appraisal**: Tracks and grades employees on three core pillars:
   * **Technical Skills** (Technical code accuracy and design patterns)
   * **Communication** (Clarifying concepts and collaborating)
   * **Punctuality** (Time management and scheduling targets)
-* **Automated Score Calculations**: Computes cumulative GPA scores automatically on the backend using Mongoose hooks before saving documents.
-* **Instant Form Validations**: Ensures instructors submit valid metrics (scores restricted from 0 to 10) with descriptive feedbacks, with live error markers and disabled buttons on invalid states.
+* **Automated Score Calculations**: Computes cumulative appraisal scores automatically on the backend using Mongoose hooks before saving documents.
+* **Instant Form Validations**: Ensures managers submit valid metrics (scores restricted from 0 to 10) with descriptive feedback, with live error markers and disabled buttons on invalid states.
 * **Session Persistence**: Implements JWT-based stateless authentication, preserving user login states securely across browser reloads via `localStorage`.
 
 ---
@@ -45,7 +45,7 @@ sovoka-assignment/
 │   ├── controllers/          # authController.js, evalController.js
 │   ├── middleware/           # authMiddleware.js, errorMiddleware.js
 │   ├── models/               # User.js, Evaluation.js
-│   ├── routes/               # authRoutes.js, evalRoutes.js
+│   ├── routes/               # authRoutes.js, evalRoutes.js, managerRoutes.js, employeeRoutes.js
 │   ├── .env                  # Environment config
 │   ├── .env.example          # Environment template
 │   ├── package.json          # Backend dependencies
@@ -56,7 +56,7 @@ sovoka-assignment/
 │   ├── src/
 │   │   ├── components/       # ProtectedRoutes.jsx route guard wrapper
 │   │   ├── context/          # AuthContext.jsx session provider
-│   │   ├── pages/            # Login.jsx, TeacherDashboard.jsx, StudentDashboard.jsx
+│   │   ├── pages/            # Login.jsx, ManagerDashboard.jsx, EmployeeDashboard.jsx
 │   │   ├── App.jsx           # App routing setup
 │   │   └── main.jsx          # React mounting file
 │   ├── package.json          # Frontend dependencies
@@ -94,12 +94,12 @@ sovoka-assignment/
    ```
 5. Start the backend Express server:
    ```bash
-   npm start
+   npm run dev
    ```
    *The server will boot in development mode on port `5001`.*
 
-### Step 2: Frontend Configuration & Startup
-1. Open a new terminal window and navigate to the `frontend/` directory:
+### Step 2: Frontend Configuration & Start
+1. Open a new terminal tab and navigate to the `frontend/` directory:
    ```bash
    cd frontend
    ```
@@ -107,27 +107,27 @@ sovoka-assignment/
    ```bash
    npm install
    ```
-3. Boot the Vite React development server:
+3. Boot up the Vite dev server:
    ```bash
    npm run dev
    ```
-   *The client will start on port `3000`. Navigate to `http://localhost:3000` to test the application.*
+   *Vite will start the client on port `3000`. You can access the application at `http://localhost:3000`.*
 
 ---
 
-## Dummy Credentials for Testing
+## Dummy Login Credentials (Seeded)
 
-Run `npm run seed` inside `/backend` to reset the database and create the following credentials (all passwords are set to `password123`):
+The database seeding script populates these accounts to make validation easy for reviewers:
 
-| Name | Email Address | Password | Role | Description / Status |
+| User Name | Email Address | Password | Role | Description / Status |
 | :--- | :--- | :--- | :--- | :--- |
-| **Teacher Alice** | `teacher1@example.com` | `password123` | `teacher` | Instructor (Pre-evaluated Student Charlie & Emma) |
-| **Teacher Bob** | `teacher2@example.com` | `password123` | `teacher` | Instructor (Pre-evaluated Student David) |
-| **Student Charlie** | `student1@example.com` | `password123` | `student` | Evaluated (Holds 2 evaluations, fits history view) |
-| **Student David** | `student2@example.com` | `password123` | `student` | Evaluated (Holds 1 evaluation) |
-| **Student Emma** | `student3@example.com` | `password123` | `student` | Evaluated (Holds 1 evaluation) |
-| **Student Fiona** | `student4@example.com` | `password123` | `student` | Pending (Needs evaluation by a teacher) |
-| **Student George** | `student5@example.com` | `password123` | `student` | Pending (Needs evaluation by a teacher) |
+| **Manager Alice** | `manager1@example.com` | `password123` | `manager` | Primary Evaluator (Pre-appraised Charlie and Emma) |
+| **Manager Bob** | `manager2@example.com` | `password123` | `manager` | Evaluator (Pre-appraised David and Charlie) |
+| **Employee Charlie** | `employee1@example.com` | `password123` | `employee` | Appraised (Holds 2 evaluations, fits history view) |
+| **Employee David** | `employee2@example.com` | `password123` | `employee` | Appraised (Holds 1 evaluation) |
+| **Employee Emma** | `employee3@example.com` | `password123` | `employee` | Appraised (Holds 1 evaluation) |
+| **Employee Fiona** | `employee4@example.com` | `password123` | `employee` | Pending (Needs evaluation by a manager) |
+| **Employee George** | `employee5@example.com` | `password123` | `employee` | Pending (Needs evaluation by a manager) |
 
 ---
 
@@ -138,11 +138,11 @@ Run `npm run seed` inside `/backend` to reset the database and create the follow
 | `POST` | `/api/auth/login` | Public | Authenticates credentials and returns JWT + user details. |
 | `POST` | `/api/auth/register` | Public | Registers a new user and returns JWT + profile details. |
 | `GET` | `/api/auth/me` | Private | Returns details of the currently logged-in user. |
-| `GET` | `/api/evaluations/students` | Private (`teacher`) | Fetches all registered users who have the role of `student`. |
-| `POST` | `/api/evaluations/submit` | Private (`teacher`) | Submits or edits a student evaluation (validates metrics between 0 and 10). |
-| `GET` | `/api/evaluations` | Private (`teacher`/`student`) | Lists evaluations. Teachers see all; students see their own. |
-| `GET` | `/api/evaluations/my-score` | Private (`student`) | Returns all performance scores logged for the authenticated student. |
-| `GET` | `/api/evaluations/:id` | Private (`teacher`/`student`) | Returns a single evaluation sheet by ID (with student lock check). |
+| `GET` | `/api/managers/employees` | Private (`manager`) | Fetches all registered users who have the role of `employee`. |
+| `POST` | `/api/evaluations/submit` | Private (`manager`) | Submits or edits an employee performance evaluation. |
+| `GET` | `/api/evaluations` | Private (`manager`/`employee`) | Lists appraisals. Managers see all; employees see their own. |
+| `GET` | `/api/employees/my-performance` | Private (`employee`) | Returns all performance scores logged for the authenticated employee. |
+| `GET` | `/api/evaluations/:id` | Private (`manager`/`employee`) | Returns a single appraisal sheet by ID (with employee lock check). |
 
 ---
 
@@ -160,4 +160,3 @@ npx kill-port 5001
 npx kill-port 3000
 ```
 Once run, start the servers again using `npm run dev`.
-

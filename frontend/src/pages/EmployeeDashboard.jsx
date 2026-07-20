@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 
-const StudentDashboard = () => {
+const EmployeeDashboard = () => {
   const { user, token, logout } = useAuth();
   const [evaluations, setEvaluations] = useState([]);
   const [activeEval, setActiveEval] = useState(null);
@@ -12,7 +12,7 @@ const StudentDashboard = () => {
     setLoading(true);
     setError('');
     try {
-      const response = await fetch('/api/evaluations/my-score', {
+      const response = await fetch('/api/employees/my-performance', {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -45,10 +45,10 @@ const StudentDashboard = () => {
       {/* Header */}
       <header className="border-b border-slate-900 bg-slate-900/30 backdrop-blur-md sticky top-0 z-10 px-6 py-4 flex items-center justify-between">
         <div className="flex items-center space-x-3">
-          <span className="h-10 w-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-500 flex items-center justify-center text-white text-xl font-bold shadow-lg shadow-emerald-500/20">
-            SP
+          <span className="h-10 w-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-500 flex items-center justify-center text-white text-xl font-bold shadow-lg shadow-emerald-500/20 font-mono">
+            PE
           </span>
-          <span className="font-semibold text-lg tracking-wide hidden sm:inline-block">Student Scorecard</span>
+          <span className="font-semibold text-lg tracking-wide hidden sm:inline-block">Employee Portal</span>
         </div>
         <div className="flex items-center space-x-4">
           <div className="text-right hidden md:block">
@@ -68,7 +68,7 @@ const StudentDashboard = () => {
         {/* Title */}
         <div>
           <h1 className="text-3xl font-extrabold text-white tracking-tight">Performance Summary</h1>
-          <p className="text-slate-400 mt-1">Review your core metrics and evaluations logged by instructors.</p>
+          <p className="text-slate-400 mt-1">Review your core metrics and feedback logs compiled by managers.</p>
         </div>
 
         {error && (
@@ -95,9 +95,9 @@ const StudentDashboard = () => {
             <svg className="w-20 h-20 mx-auto text-slate-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
             </svg>
-            <h3 className="text-xl font-bold text-slate-350 text-slate-300 mt-6">No Evaluations Yet</h3>
+            <h3 className="text-xl font-bold text-slate-350 text-slate-350 text-slate-300 mt-6">No Appraisals Logged</h3>
             <p className="text-slate-500 mt-2 max-w-md mx-auto text-sm leading-relaxed">
-              Your instructor has not submitted any performance evaluations for you. As soon as a scorecard is uploaded, your breakdowns will be shown here.
+              Your manager has not logged any performance evaluations for you yet. As soon as a review is submitted, your dashboards will populate here.
             </p>
           </div>
         ) : (
@@ -107,7 +107,7 @@ const StudentDashboard = () => {
             <div className="lg:col-span-1 space-y-6">
               {/* Highlight Card */}
               <div className="bg-gradient-to-br from-slate-900 via-indigo-950/20 to-slate-900 border border-indigo-500/10 rounded-2xl p-8 shadow-xl text-center space-y-6 flex flex-col items-center">
-                <span className="text-xs uppercase tracking-widest font-bold text-indigo-400">Overall GPA</span>
+                <span className="text-xs uppercase tracking-widest font-bold text-indigo-400">Overall Score</span>
                 
                 {/* Radial Circle Indicator */}
                 <div className="relative flex items-center justify-center">
@@ -140,14 +140,14 @@ const StudentDashboard = () => {
               {/* History List */}
               {evaluations.length > 1 && (
                 <div className="bg-slate-900/40 border border-slate-800/80 rounded-2xl p-6 shadow-sm space-y-4">
-                  <h4 className="text-sm font-bold text-white tracking-wide uppercase">Evaluation History</h4>
+                  <h4 className="text-sm font-bold text-white tracking-wide uppercase">Appraisal History</h4>
                   <div className="divide-y divide-slate-800/50 max-h-48 overflow-y-auto pr-1">
                     {evaluations.map((ev, idx) => (
                       <button
                         key={ev._id}
                         onClick={() => setActiveEval(ev)}
                         className={`w-full py-3 text-left flex justify-between items-center transition-colors hover:text-white ${
-                          ev._id === activeEval?._id ? 'text-indigo-400' : 'text-slate-455 text-slate-400'
+                          ev._id === activeEval?._id ? 'text-indigo-400' : 'text-slate-400'
                         }`}
                       >
                         <div>
@@ -174,7 +174,7 @@ const StudentDashboard = () => {
                   {/* Technical Metric */}
                   <div className="space-y-2">
                     <div className="flex justify-between items-center text-sm">
-                      <span className="font-semibold text-slate-300">Technical Skills</span>
+                      <span className="font-semibold text-slate-300">Technical Performance</span>
                       <span className="font-mono text-indigo-400 font-bold">{activeEval?.scores.technical} / 10</span>
                     </div>
                     <div className="w-full bg-slate-950 rounded-full h-2.5 overflow-hidden">
@@ -188,7 +188,7 @@ const StudentDashboard = () => {
                   {/* Communication Metric */}
                   <div className="space-y-2">
                     <div className="flex justify-between items-center text-sm">
-                      <span className="font-semibold text-slate-300">Communication</span>
+                      <span className="font-semibold text-slate-300">Communication & Collaboration</span>
                       <span className="font-mono text-violet-400 font-bold">{activeEval?.scores.communication} / 10</span>
                     </div>
                     <div className="w-full bg-slate-950 rounded-full h-2.5 overflow-hidden">
@@ -202,7 +202,7 @@ const StudentDashboard = () => {
                   {/* Punctuality Metric */}
                   <div className="space-y-2">
                     <div className="flex justify-between items-center text-sm">
-                      <span className="font-semibold text-slate-300">Punctuality</span>
+                      <span className="font-semibold text-slate-300">Punctuality & Task Tracking</span>
                       <span className="font-mono text-purple-400 font-bold">{activeEval?.scores.punctuality} / 10</span>
                     </div>
                     <div className="w-full bg-slate-950 rounded-full h-2.5 overflow-hidden">
@@ -217,7 +217,7 @@ const StudentDashboard = () => {
 
               {/* Qualitative Feedback */}
               <div className="bg-slate-900/40 border border-slate-800/80 rounded-2xl p-8 shadow-xl space-y-6">
-                <h3 className="text-lg font-bold text-white">Instructor's Feedback</h3>
+                <h3 className="text-lg font-bold text-white">Manager's Feedback</h3>
                 <div className="relative bg-slate-950/40 rounded-xl p-6 border border-slate-800">
                   {/* Decorative Quote Mark */}
                   <span className="absolute top-2 left-4 text-7xl text-slate-800 font-serif leading-none select-none">“</span>
@@ -229,10 +229,10 @@ const StudentDashboard = () => {
                 {/* Evaluator Profile */}
                 <div className="flex items-center space-x-3 pt-2">
                   <div className="h-8 w-8 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center text-white text-xs font-bold font-mono">
-                    {activeEval?.teacher_id?.name ? activeEval.teacher_id.name[0] : 'T'}
+                    {activeEval?.manager_id?.name ? activeEval.manager_id.name[0] : 'M'}
                   </div>
                   <div>
-                    <p className="text-xs font-semibold text-white">{activeEval?.teacher_id?.name || 'Evaluator'}</p>
+                    <p className="text-xs font-semibold text-white">{activeEval?.manager_id?.name || 'Manager'}</p>
                     <p className="text-[10px] text-slate-500">Evaluated on {new Date(activeEval?.createdAt).toLocaleDateString()}</p>
                   </div>
                 </div>
@@ -245,4 +245,4 @@ const StudentDashboard = () => {
   );
 };
 
-export default StudentDashboard;
+export default EmployeeDashboard;
